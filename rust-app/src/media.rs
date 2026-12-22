@@ -199,9 +199,7 @@ fn download_response(
         return Ok(item);
     }
 
-    let directory = Vault::temp_dir();
-    fs::create_dir_all(&directory)?;
-    set_private_permissions(&directory);
+    let directory = ensure_temp_dir()?;
     let extension = Path::new(&item.name)
         .extension()
         .and_then(|value| value.to_str())
@@ -316,13 +314,9 @@ fn safe_media_name(url: &Url, content_type: &str) -> String {
 }
 
 pub fn clear_temp_dir() -> Result<(), MediaError> {
-    let directory = Vault::temp_dir();
-    if !directory.exists() {
-        fs::create_dir_all(&directory)?;
-        set_private_permissions(&directory);
-        return Ok(());
-    }
-    // Do not recursively delete arbitrary paths or follow symlinks.
+    let directory = ensure_temp_dir()?;
+    // Only regular files directly inside our verified, private directory are removed.
+    // Symlinks and nested directories are never followed or recursively deleted.
     for entry in fs::read_dir(&directory)? {
         let entry = entry?;
         if entry.file_type()?.is_file() {
@@ -364,12 +358,55 @@ pub fn copy_image_to_clipboard(item: &MediaItem) -> Result<(), MediaError> {
 }
 
 fn validate_temp_file(path: &Path) -> Result<(), MediaError> {
-    let root = Vault::temp_dir().canonicalize().map_err(|_| MediaError::UnsafeLocalPath)?;
+    let root = ensure_temp_dir()?
+        .canonicalize()
+        .map_err(|_| MediaError::UnsafeLocalPath)?;
     let candidate = path.canonicalize().map_err(|_| MediaError::UnsafeLocalPath)?;
     if !candidate.starts_with(root) || !candidate.is_file() {
         return Err(MediaError::UnsafeLocalPath);
     }
     Ok(())
+}
+
+fn ensure_temp_dir() -> Result<PathBuf, MediaError> {
+    let directory = Vault::temp_dir();
+
+    match fs::symlink_metadata(&directory) {
+        Ok(metadata) => {
+            if metadata.file_type().is_symlink() || !metadata.is_dir() {
+                return Err(MediaError::UnsafeLocalPath);
+            }
+        }
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::DirBuilderExt;
+                let mut builder = fs::DirBuilder::new();
+                builder.mode(0o700).recursive(true);
+                match builder.create(&directory) {
+                    Ok(()) => {}
+                    Err(race) if race.kind() == io::ErrorKind::AlreadyExists => {}
+                    Err(race) => return Err(MediaError::Io(race)),
+                }
+            }
+            #[cfg(not(unix))]
+            {
+                match fs::create_dir_all(&directory) {
+                    Ok(()) => {}
+                    Err(race) if race.kind() == io::ErrorKind::AlreadyExists => {}
+                    Err(race) => return Err(MediaError::Io(race)),
+                }
+            }
+            let metadata = fs::symlink_metadata(&directory)?;
+            if metadata.file_type().is_symlink() || !metadata.is_dir() {
+                return Err(MediaError::UnsafeLocalPath);
+            }
+        }
+        Err(error) => return Err(MediaError::Io(error)),
+    }
+
+    set_private_permissions(&directory);
+    Ok(directory)
 }
 
 fn set_private_permissions(path: &Path) {
