@@ -25,6 +25,34 @@ pub enum SafeUrlError {
     Request(#[from] reqwest::Error),
 }
 
+/// Normalizes a URL entered by the user for the interactive browser or a bookmark.
+///
+/// Browser navigation is user-directed, so intranet hosts, localhost and non-standard
+/// ports remain available. The downloader uses the stricter normalize_http_url policy.
+pub fn normalize_browser_url(input: &str) -> Result<Url, SafeUrlError> {
+    let trimmed = input.trim();
+    if trimmed.is_empty() || trimmed.len() > 4096 {
+        return Err(SafeUrlError::InvalidUrl);
+    }
+    let candidate = if trimmed.contains("://") {
+        trimmed.to_owned()
+    } else {
+        format!("https://{trimmed}")
+    };
+    let mut url = Url::parse(&candidate).map_err(|_| SafeUrlError::InvalidUrl)?;
+    if !matches!(url.scheme(), "http" | "https") {
+        return Err(SafeUrlError::UnsupportedScheme);
+    }
+    if !url.username().is_empty() || url.password().is_some() {
+        return Err(SafeUrlError::InvalidUrl);
+    }
+    if url.host_str().is_none() {
+        return Err(SafeUrlError::InvalidUrl);
+    }
+    url.set_fragment(None);
+    Ok(url)
+}
+
 pub fn normalize_http_url(input: &str) -> Result<Url, SafeUrlError> {
     let trimmed = input.trim();
     if trimmed.is_empty() || trimmed.len() > 4096 {
@@ -216,6 +244,15 @@ mod tests {
     #[test]
     fn rejects_nonstandard_ports() {
         assert!(normalize_http_url("https://example.com:8443/").is_err());
+    }
+
+    #[test]
+    fn browser_keeps_user_directed_intranet_urls() {
+        assert!(normalize_browser_url("http://127.0.0.1:3000/").is_ok());
+        assert!(normalize_browser_url("http://router.local/").is_ok());
+        assert!(normalize_browser_url("https://example.com:8443/").is_ok());
+        assert!(normalize_browser_url("javascript:alert(1)").is_err());
+        assert!(normalize_browser_url("https://user:pass@example.com/").is_err());
     }
 
     #[test]
