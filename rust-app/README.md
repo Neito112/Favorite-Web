@@ -54,4 +54,6 @@ The original app's updater and its UI-specific styling/animations are not consid
 
 ## Project status
 
+CI is configured to check native WebView backends; the latest fixes add the package-level `webview` feature alias, explicit WebView backend bounds, and Linux D-Bus development headers.
+
 This branch is the implementation scaffold and security/data layer. It is not yet a signed or release-ready installer. Keep main untouched until the full parity checklist is verified.
