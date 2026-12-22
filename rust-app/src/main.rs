@@ -582,7 +582,6 @@ impl FavoApp {
                 self.show_page(ui, Page::Home);
                 return;
             }
-            "zoom_reset" => self.set_browser_zoom(ui, 100),
             _ => Ok(()),
         };
         if let Err(error) = result {
