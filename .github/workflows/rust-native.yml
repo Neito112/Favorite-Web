@@ -7,7 +7,7 @@ on:
       - "rust-app/**"
       - ".github/workflows/rust-native.yml"
   pull_request:
-    branches: [rust-native]
+    branches: [main]
     paths:
       - "rust-app/**"
       - ".github/workflows/rust-native.yml"
