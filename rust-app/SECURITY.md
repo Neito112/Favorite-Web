@@ -17,9 +17,9 @@ The main vault is bound to the current OS account's keyring, not to a user-enter
 
 ### Network and downloader
 
-- Only HTTP(S) is accepted by the downloader and bookmark URL normalizer.
-- URL credentials, localhost, private/link-local/reserved address ranges, non-standard ports and non-HTTP schemes are rejected.
-- DNS answers are checked and public addresses pinned for each HTTP request. Every redirect is re-parsed, revalidated and re-resolved.
+- Bookmarks and interactive browser tabs accept HTTP(S), reject URL user-info and non-HTTP schemes, but allow user-directed intranet hosts, localhost and custom ports.
+- The downloader has a stricter policy: URL credentials, localhost, private/link-local/reserved address ranges and non-standard ports are rejected.
+- Downloader DNS answers are checked and public addresses pinned for each HTTP request. Every redirect is re-parsed, revalidated and re-resolved.
 - TLS certificate verification stays enabled. No ambient proxy, cookies, referer or authorization headers are inherited by the downloader.
 - HTML is capped at 5 MiB; at most 30 media links are inspected; each downloaded media object is capped at 100 MiB; one scan is capped at 200 MiB aggregate downloaded bytes.
 - Untrusted URL path segments are not used as filesystem paths. Temp file names are generated locally. Save/copy operations validate canonical paths under Favo's temp directory.
@@ -28,6 +28,8 @@ The main vault is bound to the current OS account's keyring, not to a user-enter
 ### Browser and remaining privacy limits
 
 The embedded webview deliberately has no Node integration, application filesystem bridge or vault-key bridge. The host disallows camera, microphone, location and notification permission requests. Pop-up windows are refused by the engine; HTTP(S) target URLs are routed to another in-app tab.
+
+The browser deliberately remains a general-purpose, user-directed web browser and can navigate to private/intranet hosts. Websites loaded there execute their own scripts and have whatever network access the system browser engine grants them. The downloader is separately restricted to public Internet hosts.
 
 The system WebView has its own cookies, cache, history, service workers and profile data. Those browser-engine files are managed by Windows WebView2 / macOS WKWebView / Linux WebKitGTK, not by Favo's encrypted bookmark vault. This branch does not yet provide an in-app “clear browser data” or isolated per-tab profile control. Do not describe browser cookies or downloaded temp media as encrypted by the Favo vault.
 
