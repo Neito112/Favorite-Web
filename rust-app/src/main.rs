@@ -4,7 +4,7 @@ use favo_rust::{
     backup::{export_portable, import_portable},
     media::{copy_image_to_clipboard, save_media_as, scan_page, clear_temp_dir},
     model::{AppState, Bookmark, BrowserSession, MediaItem, Page},
-    security::normalize_http_url,
+    security::{normalize_browser_url, normalize_http_url},
     vault::{MigrationReport, Vault},
 };
 use native_gui::prelude::*;
@@ -326,7 +326,7 @@ impl FavoApp {
         let category = ui.text(ids.category).unwrap_or("").trim().to_owned();
         let icon_url = ui.text(ids.icon_url).unwrap_or("").trim().to_owned();
 
-        let url = match normalize_http_url(&raw_url) {
+        let url = match normalize_browser_url(&raw_url) {
             Ok(url) => url.to_string(),
             Err(error) => {
                 self.set_status(ui, format!("URL không hợp lệ hoặc bị chặn: {error}"));
@@ -458,7 +458,7 @@ impl FavoApp {
     }
 
     fn open_url(&mut self, ui: &mut Ui<impl Backend>, raw_url: &str, bookmark_id: Option<String>, clone_tab: bool) {
-        let normalized = match normalize_http_url(raw_url) {
+        let normalized = match normalize_browser_url(raw_url) {
             Ok(url) => url.to_string(),
             Err(error) => {
                 self.set_status(ui, format!("URL không an toàn hoặc không hợp lệ: {error}"));
@@ -1385,7 +1385,7 @@ impl<B: Backend> App<B> for FavoApp {
             UiEvent::WebViewNavigationBlocked { widget_id: _, url } => {
                 // The system WebView blocks target=_blank/window.open. Re-route
                 // only plain HTTP(S) links into a new in-app tab.
-                if normalize_http_url(&url).is_ok() {
+                if normalize_browser_url(&url).is_ok() {
                     self.open_url(ui, &url, None, false);
                 } else {
                     self.set_status(ui, "WebView đã chặn cửa sổ mới hoặc lược đồ URL không an toàn.");
