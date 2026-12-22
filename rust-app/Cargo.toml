@@ -36,6 +36,7 @@ mime_guess = "2.0"
 
 [features]
 default = []
+webview = ["native-gui/webview"]
 windows-backend = ["native-gui/windows-backend"]
 gtk-backend = ["native-gui/gtk-backend"]
 cocoa-backend = ["native-gui/cocoa-backend"]
