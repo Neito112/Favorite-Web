@@ -28,6 +28,8 @@ The native UI will look like a desktop application rather than a web page. Exact
 
 ## Build
 
+The Cargo feature `webview` is explicitly exposed by this package and forwarded to `native-gui/webview`.
+
 Install Rust 1.92+ and a native backend:
 
 - Windows 10/11: WebView2 Evergreen Runtime; then run cargo run --release --features windows-backend,webview
