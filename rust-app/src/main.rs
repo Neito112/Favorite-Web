@@ -9,6 +9,7 @@ use favo_rust::{
 };
 use native_gui::prelude::*;
 use native_gui::{Stacking, WindowOptions, WebViewOptions};
+use zeroize::Zeroizing;
 use std::{
     fs,
     path::PathBuf,
@@ -1023,7 +1024,7 @@ impl FavoApp {
         }
     }
 
-    fn update_slider(&mut self, ui: &mut Ui<impl Backend>, widget_id: WidgetId, value: i32) {
+    fn update_slider(&mut self, ui: &mut Ui<impl Backend + native_gui::WebViewBackend>, widget_id: WidgetId, value: i32) {
         let Some(ids) = self.ui else { return };
         if widget_id == ids.grid_columns {
             self.state.settings.grid_columns = value.clamp(4, 18) as u8;
