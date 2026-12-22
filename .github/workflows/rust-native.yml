@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   rust-native:
-    name: \${{ matrix.name }}
+    name: ${{ matrix.name }}
     strategy:
       fail-fast: false
       matrix:
@@ -33,7 +33,7 @@ jobs:
             os: ubuntu-24.04
             features: gtk-backend,webview
 
-    runs-on: \${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
 
     steps:
       - name: Install Linux native dependencies
@@ -58,12 +58,12 @@ jobs:
 
       - name: Test
         working-directory: rust-app
-        run: cargo test --all-targets --features "\${{ matrix.features }}"
+        run: cargo test --all-targets --features "${{ matrix.features }}"
 
       - name: Clippy
         working-directory: rust-app
-        run: cargo clippy --all-targets --features "\${{ matrix.features }}"
+        run: cargo clippy --all-targets --features "${{ matrix.features }}"
 
       - name: Release build
         working-directory: rust-app
-        run: cargo build --release --features "\${{ matrix.features }}"
+        run: cargo build --release --features "${{ matrix.features }}"
