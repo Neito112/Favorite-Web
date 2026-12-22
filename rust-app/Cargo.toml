@@ -1,0 +1,52 @@
+[package]
+name = "favo-rust"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.92"
+description = "Native Rust bookmark manager and secure media collector"
+license = "MIT"
+default-run = "favo"
+
+[[bin]]
+name = "favo"
+path = "src/main.rs"
+
+[dependencies]
+native-gui = { version = "1.0.0", default-features = false, features = ["webview", "mock", "widgets-text", "widgets-choice", "widgets-range", "widgets-data", "widgets-containers"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+uuid = { version = "1.11", features = ["v4", "serde"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
+dirs = "6.0"
+base64 = "0.22"
+rand = "0.8"
+zeroize = { version = "1.8", features = ["derive"] }
+argon2 = "0.5"
+chacha20poly1305 = "0.10.1"
+keyring = { version = "=3.6.3", default-features = false, features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+scraper = "0.22"
+url = "2.5"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "ico"] }
+arboard = "3.4"
+rfd = "0.15"
+webbrowser = "1.0"
+mime_guess = "2.0"
+
+[features]
+default = []
+webview = ["native-gui/webview"]
+windows-backend = ["native-gui/windows-backend"]
+gtk-backend = ["native-gui/gtk-backend"]
+cocoa-backend = ["native-gui/cocoa-backend"]
+mock-backend = ["native-gui/mock"]
+
+[dev-dependencies]
+tempfile = "3.14"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"

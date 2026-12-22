@@ -1,0 +1,4 @@
+/target/
+*.favobak
+*.tmp
+*.log
