@@ -445,7 +445,7 @@ impl FavoApp {
         self.set_status(ui, "Đã khôi phục bookmark.");
     }
 
-    fn open_selected_bookmark(&mut self, ui: &mut Ui<impl Backend>) {
+    fn open_selected_bookmark(&mut self, ui: &mut Ui<impl Backend + native_gui::WebViewBackend>) {
         let Some(bookmark) = self.current_bookmark().cloned() else {
             self.set_status(ui, "Chưa chọn bookmark.");
             return;
@@ -457,7 +457,7 @@ impl FavoApp {
         self.open_url(ui, &bookmark.url, Some(bookmark.id), false);
     }
 
-    fn open_url(&mut self, ui: &mut Ui<impl Backend>, raw_url: &str, bookmark_id: Option<String>, clone_tab: bool) {
+    fn open_url(&mut self, ui: &mut Ui<impl Backend + native_gui::WebViewBackend>, raw_url: &str, bookmark_id: Option<String>, clone_tab: bool) {
         let normalized = match normalize_browser_url(raw_url) {
             Ok(url) => url.to_string(),
             Err(error) => {
@@ -522,7 +522,6 @@ impl FavoApp {
     fn activate_session(&mut self, ui: &mut Ui<impl Backend>, id: &str) {
         let Some(ids) = self.ui else { return };
         let Some(target) = self.sessions.iter().find(|session| session.id == id) else { return };
-        let target_view = target.view_id;
         let target_url = target.url.clone();
         for session in &self.sessions {
             let _ = ui.set_visible(session.view_id, session.id == id);
@@ -533,7 +532,7 @@ impl FavoApp {
         self.refresh_lists(ui);
     }
 
-    fn clone_active_session(&mut self, ui: &mut Ui<impl Backend>) {
+    fn clone_active_session(&mut self, ui: &mut Ui<impl Backend + native_gui::WebViewBackend>) {
         let Some(active_id) = self.active_session_id.clone() else {
             self.set_status(ui, "Chưa có tab để nhân bản.");
             return;
@@ -565,7 +564,7 @@ impl FavoApp {
         self.refresh_lists(ui);
     }
 
-    fn browser_action(&mut self, ui: &mut Ui<impl Backend>, action: &str) {
+    fn browser_action(&mut self, ui: &mut Ui<impl Backend + native_gui::WebViewBackend>, action: &str) {
         let Some(ids) = self.ui else { return };
         let Some(session_id) = self.active_session_id.clone() else {
             self.set_status(ui, "Chưa có tab trình duyệt.");
@@ -592,7 +591,7 @@ impl FavoApp {
         let _ = ids;
     }
 
-    fn set_browser_zoom(&mut self, ui: &mut Ui<impl Backend>, zoom: u8) {
+    fn set_browser_zoom(&mut self, ui: &mut Ui<impl Backend + native_gui::WebViewBackend>, zoom: u8) {
         self.state.settings.browser_zoom = zoom.clamp(50, 200);
         if let Some(id) = self.active_session_id.as_deref() {
             if let Some(session) = self.sessions.iter().find(|session| session.id == id) {
@@ -891,7 +890,7 @@ impl FavoApp {
         self.set_status(ui, "Chỉ nhận tệp .url hoặc .txt chứa liên kết HTTP/HTTPS khi kéo thả.");
     }
 
-    fn handle_click(&mut self, ui: &mut Ui<impl Backend>, widget_id: WidgetId) -> GuiResult<AppFlow> {
+    fn handle_click(&mut self, ui: &mut Ui<impl Backend + native_gui::WebViewBackend>, widget_id: WidgetId) -> GuiResult<AppFlow> {
         let Some(ids) = self.ui else { return Ok(AppFlow::Continue) };
 
         if widget_id == ids.nav_home {
@@ -1037,14 +1036,14 @@ impl FavoApp {
         }
     }
 
-    fn apply_zoom_to_loaded_view(&mut self, ui: &mut Ui<impl Backend>, view_id: WidgetId) {
+    fn apply_zoom_to_loaded_view(&mut self, ui: &mut Ui<impl Backend + native_gui::WebViewBackend>, view_id: WidgetId) {
         let zoom = self.state.settings.browser_zoom;
         let script = format!("document.documentElement.style.zoom = '{}%';", zoom);
         let _ = ui.webview_evaluate_script(view_id, &script);
     }
 }
 
-impl<B: Backend> App<B> for FavoApp {
+impl<B: Backend + native_gui::WebViewBackend> App<B> for FavoApp {
     fn build(&mut self, ui: &mut Ui<B>) -> GuiResult<WidgetId> {
         let window = ui.create(WidgetKind::Window, Some("Favo — Rust Native"))?;
         ui.set_size(window, 1280, 800)?;
