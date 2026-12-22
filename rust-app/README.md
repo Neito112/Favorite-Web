@@ -16,6 +16,8 @@ The native UI will look like a desktop application rather than a web page. Exact
 
 ## Security model
 
+Interactive browser navigation accepts user-directed intranet/localhost URLs over HTTP(S); Magic Downloader uses a stricter public-host-only URL policy and validates every redirect.
+
 - Vault data is serialized as one encrypted file using XChaCha20-Poly1305 with a fresh 192-bit nonce per write and authenticated format header.
 - A random 256-bit master key is stored in the operating system credential vault (Windows Credential Manager, macOS Keychain, or Linux Secret Service). If the secure credential store is unavailable, the app must fail closed rather than silently writing plaintext.
 - Vault writes use a temporary file, fsync, atomic replacement and a backup file.
