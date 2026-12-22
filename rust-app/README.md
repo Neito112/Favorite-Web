@@ -25,7 +25,7 @@ Interactive browser navigation accepts user-directed intranet/localhost URLs ove
 - HTTP clients do not inherit ambient proxies, cookies, credentials or referrers; TLS certificate verification remains enabled.
 - HTML and media responses are bounded; media is capped at 100 MiB; generated local filenames never use untrusted path segments.
 - Web content runs in the system WebView without Node integration, filesystem bridge or application secrets. Camera, microphone, location and notification prompts are denied by the native WebView host.
-- Temporary downloader files are stored under an app-specific directory and removed on exit by default.
+- Temporary downloader files are stored under a private app-specific directory; cleanup rejects a symlinked temp root and never follows symlinks or recursively removes nested folders.
 - The original Electron application contains unsafe settings (Node integration, disabled context isolation, disabled web security and a certificate-validation bypass). These are not carried forward.
 
 ## Build
