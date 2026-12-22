@@ -393,11 +393,11 @@ impl FavoApp {
     }
 
     fn delete_selected(&mut self, ui: &mut Ui<impl Backend>) {
-        let Some(bookmark) = self.current_bookmark() else {
+        let Some(is_deleted) = self.current_bookmark().map(|bookmark| bookmark.deleted) else {
             self.set_status(ui, "Chưa chọn bookmark.");
             return;
         };
-        if bookmark.deleted {
+        if is_deleted {
             self.request_confirmation(ui, "Xóa vĩnh viễn?", "Bookmark đã nằm trong thùng rác. Không thể khôi phục sau thao tác này.", ConfirmAction::PermanentDelete);
         } else {
             self.request_confirmation(ui, "Chuyển vào thùng rác?", "Bạn có thể khôi phục bookmark này sau.", ConfirmAction::SoftDelete);
@@ -1355,14 +1355,22 @@ impl<B: Backend> App<B> for FavoApp {
                 }
             }
             UiEvent::WebViewTitleChanged { widget_id, title } => {
+                let mut changed = false;
                 if let Some(session) = self.sessions.iter_mut().find(|session| session.view_id == widget_id) {
                     session.title = if title.trim().is_empty() { session.url.clone() } else { title };
+                    changed = true;
+                }
+                if changed {
                     self.refresh_lists(ui);
                 }
             }
             UiEvent::WebViewLoadFinished { widget_id, url } => {
+                let mut loaded = false;
                 if let Some(session) = self.sessions.iter_mut().find(|session| session.view_id == widget_id) {
                     session.url = url.clone();
+                    loaded = true;
+                }
+                if loaded {
                     self.apply_zoom_to_loaded_view(ui, widget_id);
                 }
                 if self.active_session_id.as_ref().and_then(|id| self.sessions.iter().find(|s| &s.id == id)).map(|s| s.view_id) == Some(widget_id) {
